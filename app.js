@@ -1,6 +1,17 @@
 (() => {
   "use strict";
 
+  // Explain the minimum browser features needed instead of showing a blank page.
+  const requiredFeatures = ["fetch", "Headers", "FormData", "URL", "Promise"];
+  const missingFeatures = requiredFeatures.filter((feature) => typeof window[feature] === "undefined");
+  if (missingFeatures.length) {
+    const root = document.getElementById("app");
+    if (root) {
+      root.innerHTML = '<main style="max-width:680px;margin:12vh auto;padding:24px;font:16px/1.6 system-ui,sans-serif;color:#17243b"><h1>Browser update required</h1><p>This school portal needs a modern browser with support for secure web requests and forms.</p><p>Update your browser to the latest version of Chrome, Edge, Firefox, or Safari, then reload this page.</p></main>';
+    }
+    return;
+  }
+
   const LOGO = "assets/assajda-logo.png";
   const GRADES = ["Primary 1", "Primary 2", "Primary 3", "Primary 4", "Primary 5", "Primary 6", "JSS 1", "JSS 2", "JSS 3", "SS 1", "SS 2", "SS 3"];
   const SUBJECTS = ["Mathematics", "English", "Physics", "Biology", "Islamic Studies", "ICT"];

@@ -18,6 +18,7 @@
   const app = document.getElementById("app");
   let session = null;
   let csrfToken = null;
+  let demoMode = false;
   let students = [];
   let teachers = [];
   let bulletins = [];
@@ -110,7 +111,7 @@
       </header>
       <div class="shell">
         <aside class="sidebar" id="sidebar"><p class="side-label">Portal menu</p><nav class="nav-list" aria-label="Main navigation">${nav}</nav><div class="sidebar-note">Keep account passwords private. Messages are visible only to their student and teacher.</div></aside>
-        <main class="main" id="main-content">${content}</main>
+        <main class="main" id="main-content">${demoMode ? `<div class="notice warning" style="margin-bottom:18px"><strong>Sample preview mode:</strong> Fictional demonstration data only. Changes are not saved and no real student records are connected.</div>` : ""}${content}</main>
       </div>
       <div id="modal-root"></div>`;
     document.getElementById("logout-btn").addEventListener("click", logout);
@@ -345,7 +346,7 @@
   function loginScreen(message = "") {
     app.innerHTML = `<main class="login-screen">
       <section class="login-aside"><div class="login-brand"><img src="${LOGO}" alt="Assajda Success Academy logo"><div><strong>Assajda Success Academy Kano</strong><span>Primary and Secondary School</span></div></div><div class="login-pitch"><span class="eyebrow" style="color:#c6d8fa">School portal</span><h1>A confident start for every learner.</h1><p>Secure access to class updates, school records, and messages.</p></div><div class="login-foot">Node.js server · SQLite database · Private school accounts</div></section>
-      <section class="login-panel-wrap"><div class="login-panel"><span class="eyebrow">Welcome back</span><h2>Sign in to your portal</h2><p>Use the account details provided by your school administrator.</p>
+      <section class="login-panel-wrap"><div class="login-panel"><span class="eyebrow">Welcome back</span><h2>Sign in to your portal</h2><p>Use the account details provided by your school administrator.</p><div class="notice" style="margin:14px 0"><strong>Public sample account</strong><br>Administrator ID: <strong>demo-admin</strong><br>Password: <strong>pass</strong><br><small>Preview only — no backend required.</small></div>
       ${message ? `<div class="notice warning" role="status">${escapeHtml(message)}</div>` : ""}
       <form class="login-form" id="login-form"><div class="field"><label for="login-role">Account type</label><select class="select-input" id="login-role" name="role"><option value="student">Student</option><option value="teacher">Teacher</option><option value="admin">Administrator</option></select></div>
       <div class="field"><label for="login-username">Student ID or user ID</label><input class="field-input" id="login-username" name="username" autocomplete="username" required placeholder="Enter your student ID or user ID"></div>
@@ -360,11 +361,33 @@
       document.getElementById("login-error").textContent = "";
       try {
         const data = new FormData(form);
-        const result = await api("/api/login", { method: "POST", body: { role: data.get("role"), username: data.get("username"), password: data.get("password") } });
-        session = result.user;
-        csrfToken = result.csrfToken;
-        currentPage = "dashboard";
-        await startSession();
+        const role = data.get("role");
+        const username = String(data.get("username") || "").trim();
+        const password = String(data.get("password") || "");
+        if (role === "admin" && username === "demo-admin" && password === "pass") {
+          demoMode = true;
+          csrfToken = null;
+          session = { id: "demo-admin", username: "demo-admin", role: "admin", name: "Demo Administrator", mustChangePassword: false, hasProfileImage: false };
+          students = [
+            { userId: "sample-stu-1", name: "Amina Yusuf", id: "ASA/2026/001", grade: "JSS 1", joined: "2026-09-10", hasProfileImage: false },
+            { userId: "sample-stu-2", name: "Musa Ibrahim", id: "ASA/2026/002", grade: "JSS 2", joined: "2026-09-11", hasProfileImage: false },
+            { userId: "sample-stu-3", name: "Zainab Bello", id: "ASA/2026/003", grade: "SS 1", joined: "2026-09-12", hasProfileImage: false }
+          ];
+          teachers = [
+            { id: "sample-teacher-1", username: "Mr. Abdullahi", subject: "Mathematics", active: true, createdAt: "2026-09-01", hasProfileImage: false },
+            { id: "sample-teacher-2", username: "Mrs. Maryam", subject: "English", active: true, createdAt: "2026-09-02", hasProfileImage: false }
+          ];
+          bulletins = [
+            { id: "sample-note-1", category: "note", grade: "JSS 1", title: "Welcome to the new term", body: "Welcome students. Please check your class timetable and bring your learning materials.", author: "Mr. Abdullahi", createdAt: "2026-09-15", hasPdf: false },
+            { id: "sample-exam-1", category: "exam", grade: "SS 1", title: "Continuous assessment notice", body: "The first continuous assessment will take place next week. Revise the topics covered in class.", author: "Mrs. Maryam", createdAt: "2026-09-16", hasPdf: false }
+          ];
+          recommendations = [{ id: "sample-rec-1", teacher: "Mr. Abdullahi", body: "Request additional Mathematics learning materials for the JSS classes.", createdAt: "2026-09-17" }];
+          messages = [];
+          currentPage = "dashboard";
+          renderMain();
+          return;
+        }
+        throw new Error("For this public sample, use Administrator with ID demo-admin and password pass.");
       } catch (error) {
         document.getElementById("login-error").textContent = error.message;
         button.disabled = false;
@@ -416,6 +439,7 @@
   }
 
   async function startSession() {
+    if (demoMode) { renderMain(); return; }
     if (session.mustChangePassword) {
       renderMain();
       return;
@@ -448,13 +472,12 @@
   }
 
   async function logout() {
-    try {
-      await api("/api/logout", { method: "POST" });
-    } catch (error) {
-      console.error("Server sign-out failed.", error);
-      showToast(error.message);
+    if (!demoMode) {
+      try { await api("/api/logout", { method: "POST" }); }
+      catch (error) { console.error("Server sign-out failed.", error); showToast(error.message); }
     }
     stopSync();
+    demoMode = false;
     session = null;
     csrfToken = null;
     loginScreen();

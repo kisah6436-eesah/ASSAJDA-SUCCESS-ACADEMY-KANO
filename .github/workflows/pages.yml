@@ -28,7 +28,7 @@ jobs:
       - name: Prepare static website
         run: |
           mkdir -p _site/assets
-          cp index.html styles.css _site/
+          cp index.html app.js styles.css _site/
           cp assets/assajda-logo.png _site/assets/
           touch _site/.nojekyll
       - name: Upload static website

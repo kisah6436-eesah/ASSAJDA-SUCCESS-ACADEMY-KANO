@@ -2,10 +2,9 @@
   "name": "assajda-school-portal",
   "version": "1.0.0",
   "private": true,
-  "engines": {
-    "node": ">=22.13.0 <25"
-  },
+  "engines": { "node": ">=22.13.0 <25" },
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --check server.js && node --check app.js"
   }
 }

@@ -2,6 +2,12 @@
 
 A Node.js and SQLite school portal with private student, teacher, and administrator accounts. Records, class updates, and messages are stored on the server and shared by users connected to that server.
 
+## Browser compatibility
+
+The interface uses standard HTML, CSS, and JavaScript and is designed for current versions of Google Chrome, Microsoft Edge, Mozilla Firefox, Apple Safari (macOS and iOS), and current Android browsers. Keep browsers updated and enable JavaScript and cookies. Internet Explorer and obsolete browser versions are not supported.
+
+Open the portal through the running server URL, not by opening `index.html` directly with a `file://` address. The browser interface requires the Node.js server to handle sign-in, accounts, messages, and school records.
+
 ## Requirements
 
 - Node.js 22.13 or newer. The server uses Node's built-in `node:sqlite`; no npm packages are needed.
@@ -13,7 +19,7 @@ Open PowerShell in this project folder and run:
 
 ```powershell
 node --version
-node server.js
+npm start
 ```
 
 Open <http://127.0.0.1:4173/>. On first visit, create an administrator user ID; the initial password is `pass`. This password is weak—replace it with a strong password as soon as possible. There are no default administrator IDs.

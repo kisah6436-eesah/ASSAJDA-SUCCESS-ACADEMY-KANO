@@ -1,16 +1,12 @@
-name: Deploy static preview to GitHub Pages
+name: Deploy school website to GitHub Pages
 
 on:
   push:
-    branches: [main]
-    paths:
-      - "docs/**"
-      - ".github/workflows/pages.yml"
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
   contents: read
-
 concurrency:
   group: pages
   cancel-in-progress: true
@@ -29,10 +25,16 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Upload static site
+      - name: Prepare static website
+        run: |
+          mkdir -p _site/assets
+          cp index.html styles.css _site/
+          cp assets/assajda-logo.png _site/assets/
+          touch _site/.nojekyll
+      - name: Upload static website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
-      - name: Deploy
+          path: _site
+      - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
